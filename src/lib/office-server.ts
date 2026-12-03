@@ -51,9 +51,16 @@ export function getOfficeStore(): OfficeStore {
 }
 
 export function getOfficeConfig() {
+  const rawHome = process.env.HERMES_HOME || "/home/sanken";
+  const isDotHermes =
+    rawHome.endsWith("/.hermes") || rawHome.endsWith("\\.hermes");
+  const userHome = isDotHermes ? path.dirname(rawHome) : rawHome;
+  const hermesDir = isDotHermes ? rawHome : path.join(rawHome, ".hermes");
+
   return {
     hermesBin: process.env.HERMES_BIN || "/home/sanken/.local/bin/hermes",
-    hermesHome: process.env.HERMES_HOME || "/home/sanken",
+    userHome,
+    hermesDir,
     workspacePath:
       process.env.HERMES_WORKSPACE || "/home/sanken/projects/workspace",
     mockMode: process.env.HERMES_MOCK === "true",
@@ -188,7 +195,7 @@ export function startAgentTask(agentId: string, prompt: string): string {
     return jobId;
   }
 
-  const skillDir = path.join(config.hermesHome, ".hermes", "skills", agent.skill);
+  const skillDir = path.join(config.hermesDir, "skills", agent.skill);
   const hasSkill = existsSync(skillDir);
   const effectivePrompt = hasSkill
     ? prompt
@@ -211,7 +218,8 @@ export function startAgentTask(agentId: string, prompt: string): string {
       cwd: config.workspacePath,
       env: {
         ...process.env,
-        HOME: config.hermesHome,
+        HOME: config.userHome,
+        HERMES_HOME: config.hermesDir,
       },
       maxBuffer: 1024 * 1024 * 4,
     },

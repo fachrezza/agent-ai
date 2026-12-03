@@ -16,3 +16,31 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+@keyframes cartoon-walk {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+@keyframes cartoon-work {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.animate-cartoon-walk {
+  animation: cartoon-walk 0.45s ease-in-out infinite;
+}
+
+.animate-cartoon-work {
+  animation: cartoon-work 0.7s ease-in-out infinite;
+}

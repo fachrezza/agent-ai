@@ -187,7 +187,17 @@ export function startAgentTask(agentId: string, prompt: string): string {
     return jobId;
   }
 
-  const args = ["chat", "--skill", agent.skill, "-p", prompt];
+  const args = [
+    "chat",
+    "-s",
+    agent.skill,
+    "-q",
+    prompt,
+    "--oneshot",
+    "-Q",
+    "--in",
+    config.workspacePath,
+  ];
   const child = execFile(
     /*turbopackIgnore: true*/ config.hermesBin,
     args,

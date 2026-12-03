@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { AGENT_MAP, AGENTS } from "@/lib/agents";
@@ -187,12 +188,17 @@ export function startAgentTask(agentId: string, prompt: string): string {
     return jobId;
   }
 
+  const skillDir = path.join(config.hermesHome, ".hermes", "skills", agent.skill);
+  const hasSkill = existsSync(skillDir);
+  const effectivePrompt = hasSkill
+    ? prompt
+    : `[Role: ${agent.name} — ${agent.role}${agent.behavior ? `. ${agent.behavior}` : ""}]\n\n${prompt}`;
+
   const args = [
     "chat",
-    "-s",
-    agent.skill,
+    ...(hasSkill ? ["-s", agent.skill] : []),
     "-q",
-    prompt,
+    effectivePrompt,
     "--oneshot",
     "-Q",
     "--in",
